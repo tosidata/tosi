@@ -101,10 +101,10 @@ not fetch them.}
 \itemize{
 \item No query or \code{NULL}: a \code{tosi_connector_catalog} tibble listing connectors.
 \item A connector ID, catalog prefix, or supported catalog URL: a
-\code{tosi_dataset_catalog} tibble listing tables.
+\code{tosi_dataset_catalog} tibble listing data objects.
 \item A data path identifying a table or a supported table URL: a \code{tosi_table}
 containing the data.
-\item Search terms: a \code{tosi_search_results} tibble of matching tables.
+\item Search terms: a \code{tosi_search_results} tibble of matching data objects.
 \item A source-reference path: a \link{TosiSourceDocument}.
 }
 \item \code{tosi_data()}: a \link[=is_tosi_table]{tosi_table}, a tibble with an embedded
@@ -121,14 +121,14 @@ List connectors, find tables, and retrieve data from TosiData. Set up a
 trusted service connection first; see \code{\link[=tosi_options]{tosi_options()}}.
 \itemize{
 \item \code{tosi()} with no query lists available connectors and their IDs.
-\item \code{tosi_catalog()} lists tables provided by one connector.
-\item \code{tosi_search()} searches for tables across connector catalogs.
+\item \code{tosi_catalog()} lists data objects provided by one connector.
+\item \code{tosi_search()} searches for data objects across connector catalogs.
 \item \code{tosi_data()} retrieves a table identified by a data path.
 \item \code{tosi_url()} retrieves a table or catalog from a supported source URL.
 \item \code{tosi_source_reference()} retrieves a supported source document.
 }
 
-Catalogs and search results list objects, not observation rows. Use the
+Catalogs and search results list data objects, not observation rows. Use the
 selected entry's canonical \code{object_path} for \link[=tosi_metadata]{inspection}
 and retrieval.
 }
@@ -136,7 +136,7 @@ and retrieval.
 
 \code{tosi(query)} routes the query based on what you supply:
 \itemize{
-\item \strong{Connector ID:} \code{tosi("eurostat")} lists the connector's tables.
+\item \strong{Connector ID:} \code{tosi("eurostat")} lists the connector's data objects.
 \item \strong{Data path:} \code{tosi("eurostat/sdg_07_40")} retrieves the table's data.
 \item \strong{Source URL:} a supported HTTP(S) URL can identify a table or a catalog.
 \item \strong{Search terms:} \code{tosi("renewable energy")} searches connector catalogs.
@@ -175,7 +175,8 @@ In \code{\link[=tosi_catalog]{tosi_catalog()}}, \code{lang = c("fi", "en")} keep
 English catalog labels, and \code{lang = "all_languages"} keeps all available
 labels. This does not request multiple copies of the table data. In
 \code{\link[=tosi_search]{tosi_search()}}, \code{lang} controls which labels are displayed, not which
-languages are searched.
+languages are searched. In both results, the \code{lang} column gives the
+language code of the displayed label.
 }
 
 \examples{

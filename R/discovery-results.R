@@ -3,10 +3,11 @@
 #' Construct discovery result tables
 #'
 #' These technical constructors attach a result-kind marker class to an
-#' ordinary tibble. The resulting connector catalogs, dataset catalogs, and
-#' search results retain ordinary tibble dimensions, truncation, and
-#' subsetting while printing a concise identifying header. Empty dataset
-#' catalogs and search results print guidance instead of an empty table.
+#' ordinary tibble. The resulting tables retain ordinary tibble dimensions,
+#' truncation, and subsetting. The connector listing prints as
+#' "Available connectors", one connector's data objects as "Connector catalog",
+#' and search matches as "Search results". Empty connector catalogs and search
+#' results print guidance instead of an empty table.
 #'
 #' @param x A tibble-like discovery result.
 #'
@@ -40,7 +41,7 @@ print.tosi_dataset_catalog <- function(x, ...) {
   }
   cat_line(
     col_yellow("! "),
-    col_cyan(style_bold("No datasets found in this catalog. ")),
+    col_cyan(style_bold("No data objects found in this catalog. ")),
     style_dim("Try a shorter path or browse the connector.")
   )
   invisible(x)
@@ -53,7 +54,7 @@ print.tosi_search_results <- function(x, ...) {
   }
   cat_line(
     col_yellow("! "),
-    col_cyan(style_bold("No matching datasets found. ")),
+    col_cyan(style_bold("No matching data objects found. ")),
     style_dim("Try broader search terms.")
   )
   invisible(x)
@@ -65,14 +66,14 @@ print.tosi_search_results <- function(x, ...) {
 #' @export
 tbl_sum.tosi_connector_catalog <- function(x, ...) {
   summary <- NextMethod()
-  names(summary)[[1]] <- col_cyan(style_bold("Connector catalog"))
+  names(summary)[[1]] <- col_cyan(style_bold("Available connectors"))
   summary
 }
 
 #' @export
 tbl_sum.tosi_dataset_catalog <- function(x, ...) {
   summary <- NextMethod()
-  names(summary)[[1]] <- col_cyan(style_bold("Dataset catalog"))
+  names(summary)[[1]] <- col_cyan(style_bold("Connector catalog"))
   summary
 }
 

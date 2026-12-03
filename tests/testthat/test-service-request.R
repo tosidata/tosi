@@ -663,13 +663,15 @@ test_that("supported profiles restore complete representative R values", {
       object_path = c("statfin/table_b", "statfin/table_a"),
       title = c("Long population title", "Employment"),
       object_type = c("table", "table"),
-      match_context = c("Finnish title", NA_character_)
+      lang = c("fi", "en"),
+      description = c("Finnish description", NA_character_)
     )),
     search = new_tosi_search_results(tibble::tibble(
       object_path = c("eurostat/result_b", "statfin/result_a"),
       title = c("Population result", "Employment result"),
-      score = c(0.75, 0.5),
-      match_context = c("Swedish title", NA_character_)
+      object_type = c("series", "table"),
+      lang = c("sv", "en"),
+      description = c("Swedish description", NA_character_)
     )),
     empty_connectors = new_tosi_connector_catalog(tibble::tibble(
       id = character(),
@@ -683,11 +685,16 @@ test_that("supported profiles restore complete representative R values", {
       object_path = character(),
       title = character(),
       object_type = character(),
-      language = character(),
+      lang = character(),
       description = character(),
       keywords = character()
     )),
-    empty_search = new_tosi_search_results(tibble::tibble())
+    empty_search = new_tosi_search_results(tibble::tibble(
+      object_path = character(),
+      title = character(),
+      object_type = character(),
+      lang = character()
+    ))
   )
   expected <- list(
     table = table,
@@ -718,14 +725,25 @@ test_that("supported profiles restore complete representative R values", {
       empty_search = "tosi_search_results"
     )
   )
-  expect_identical(dim(result$discovery$empty_search), c(0L, 0L))
+  discovery_columns <- c("object_path", "title", "object_type", "lang")
+  expect_identical(names(result$discovery$datasets)[1:4], discovery_columns)
+  expect_identical(result$discovery$datasets$lang, c("fi", "en"))
+  expect_identical(names(result$discovery$search)[1:4], discovery_columns)
+  expect_identical(result$discovery$search$lang, c("sv", "en"))
+  expect_identical(
+    names(result$discovery$empty_datasets),
+    c(discovery_columns, "description", "keywords")
+  )
+  expect_identical(result$discovery$empty_datasets$lang, character())
+  expect_identical(names(result$discovery$empty_search), discovery_columns)
+  expect_identical(result$discovery$empty_search$lang, character())
   expect_identical(
     result$discovery$datasets$object_path,
     c("statfin/table_b", "statfin/table_a")
   )
   expect_identical(
-    result$discovery$search$match_context,
-    c("Swedish title", NA_character_)
+    result$discovery$search$description,
+    c("Swedish description", NA_character_)
   )
 
   qs_peer <- local_result_service(

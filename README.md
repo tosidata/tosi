@@ -20,7 +20,7 @@ become available.
 
 ## How it works
 
-`tosi()` is a multipurpose helper for browsing sources, finding tables,
+`tosi()` is a multipurpose helper for browsing sources, finding data objects,
 and retrieving data.
 
 ### List connectors:
@@ -39,7 +39,7 @@ tosi()
 #> # ℹ 22 more rows
 ```
 
-### List tables provided by a connector:
+### List data objects provided by a connector:
 
 ``` r
 tosi("eurostat")  # alternatively: tosi_catalog("eurostat")
@@ -77,7 +77,7 @@ tosi("eurostat/tps00001") # Alternatively: tosi_data("eurostat/tps00001")
 #> #   `Confidentiality status (flag)` <chr>
 ```
 
-### Search for tables:
+### Search for data objects:
 
 ``` r
 tosi("internet use") # Alternatively: tosi_search("internet use")

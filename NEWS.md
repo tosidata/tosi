@@ -1,3 +1,9 @@
+# tosi (development version)
+
+# tosi 0.2.1
+
+* The `language` column in catalog and search results is now named `lang`.
+
 # tosi 0.2.0
 
 * **Choose the language, column names, and dimension values separately.**

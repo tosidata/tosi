@@ -36,7 +36,7 @@ in a consistent format and refresh your analysis as new figures become available
 
 ## How it works
 
-`tosi()` is a multipurpose helper for browsing sources, finding tables, and
+`tosi()` is a multipurpose helper for browsing sources, finding data objects, and
 retrieving data.
 
 ### List connectors:
@@ -46,7 +46,7 @@ library(tosi)
 tosi()
 ```
 
-### List tables provided by a connector:
+### List data objects provided by a connector:
 
 ```{r browse, eval=params$run_examples}
 tosi("eurostat")  # alternatively: tosi_catalog("eurostat")
@@ -58,7 +58,7 @@ tosi("eurostat")  # alternatively: tosi_catalog("eurostat")
 tosi("eurostat/tps00001") # Alternatively: tosi_data("eurostat/tps00001")
 ```
 
-### Search for tables:
+### Search for data objects:
 
 ```{r search, eval=params$run_examples}
 tosi("internet use") # Alternatively: tosi_search("internet use")

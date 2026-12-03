@@ -5,20 +5,20 @@
 #' trusted service connection first; see [tosi_options()].
 #'
 #' - `tosi()` with no query lists available connectors and their IDs.
-#' - `tosi_catalog()` lists tables provided by one connector.
-#' - `tosi_search()` searches for tables across connector catalogs.
+#' - `tosi_catalog()` lists data objects provided by one connector.
+#' - `tosi_search()` searches for data objects across connector catalogs.
 #' - `tosi_data()` retrieves a table identified by a data path.
 #' - `tosi_url()` retrieves a table or catalog from a supported source URL.
 #' - `tosi_source_reference()` retrieves a supported source document.
 #'
-#' Catalogs and search results list objects, not observation rows. Use the
+#' Catalogs and search results list data objects, not observation rows. Use the
 #' selected entry's canonical `object_path` for [inspection][tosi_metadata]
 #' and retrieval.
 #'
 #' @section Smart queries with tosi():
 #' `tosi(query)` routes the query based on what you supply:
 #'
-#' - **Connector ID:** `tosi("eurostat")` lists the connector's tables.
+#' - **Connector ID:** `tosi("eurostat")` lists the connector's data objects.
 #' - **Data path:** `tosi("eurostat/sdg_07_40")` retrieves the table's data.
 #' - **Source URL:** a supported HTTP(S) URL can identify a table or a catalog.
 #' - **Search terms:** `tosi("renewable energy")` searches connector catalogs.
@@ -52,7 +52,8 @@
 #' English catalog labels, and `lang = "all_languages"` keeps all available
 #' labels. This does not request multiple copies of the table data. In
 #' [tosi_search()], `lang` controls which labels are displayed, not which
-#' languages are searched.
+#' languages are searched. In both results, the `lang` column gives the
+#' language code of the displayed label.
 #'
 #' @param query A connector ID, data path, URL, source-reference path, or search
 #'   string. Omit it or use `NULL` to list available connectors.
@@ -93,10 +94,10 @@
 #' - `tosi()` returns one of the following, depending on `query`:
 #'   - No query or `NULL`: a `tosi_connector_catalog` tibble listing connectors.
 #'   - A connector ID, catalog prefix, or supported catalog URL: a
-#'     `tosi_dataset_catalog` tibble listing tables.
+#'     `tosi_dataset_catalog` tibble listing data objects.
 #'   - A data path identifying a table or a supported table URL: a `tosi_table`
 #'     containing the data.
-#'   - Search terms: a `tosi_search_results` tibble of matching tables.
+#'   - Search terms: a `tosi_search_results` tibble of matching data objects.
 #'   - A source-reference path: a [TosiSourceDocument].
 #' - `tosi_data()`: a [tosi_table][is_tosi_table], a tibble with an embedded
 #'   schema. Check its `result_scope` before using the rows as complete data.

@@ -5,7 +5,7 @@ test_that("discovery result tables keep ordinary tibble behavior", {
     list(
       constructor = new_tosi_connector_catalog,
       class = "tosi_connector_catalog",
-      header = "Connector catalog",
+      header = "Available connectors",
       inputs = list(
         tibble::tibble(
           id = c("statfin", "eurostat"),
@@ -17,7 +17,7 @@ test_that("discovery result tables keep ordinary tibble behavior", {
     list(
       constructor = new_tosi_dataset_catalog,
       class = "tosi_dataset_catalog",
-      header = "Dataset catalog",
+      header = "Connector catalog",
       inputs = list(
         tibble::tibble(
           object_path = c("statfin/table_a", "statfin/table_b"),
@@ -82,18 +82,23 @@ test_that("discovery result tables keep ordinary tibble behavior", {
 test_that("empty discovery results print guidance without a table", {
   cases <- list(
     list(
-      result = new_tosi_search_results(tibble::tibble()),
-      output = "! No matching datasets found. Try broader search terms."
+      result = new_tosi_search_results(tibble::tibble(
+        object_path = object_path(character()),
+        title = character(),
+        object_type = character(),
+        lang = character()
+      )),
+      output = "! No matching data objects found. Try broader search terms."
     ),
     list(
       result = new_tosi_dataset_catalog(tibble::tibble(
         object_path = object_path(character()),
         title = character(),
         object_type = character(),
-        language = character()
+        lang = character()
       )),
       output = paste(
-        "! No datasets found in this catalog.",
+        "! No data objects found in this catalog.",
         "Try a shorter path or browse the connector."
       )
     )
@@ -116,14 +121,14 @@ test_that("discovery result labels use bold cyan with plain fallback", {
         id = character(),
         name = character()
       )),
-      label = "Connector catalog"
+      label = "Available connectors"
     ),
     list(
       result = new_tosi_dataset_catalog(tibble::tibble(
         object_path = character(),
         title = character()
       )),
-      label = "Dataset catalog"
+      label = "Connector catalog"
     ),
     list(
       result = new_tosi_search_results(tibble::tibble()),
