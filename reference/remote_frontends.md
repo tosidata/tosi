@@ -6,9 +6,9 @@ trusted service connection first; see
 
 - `tosi()` with no query lists available connectors and their IDs.
 
-- `tosi_catalog()` lists tables provided by one connector.
+- `tosi_catalog()` lists data objects provided by one connector.
 
-- `tosi_search()` searches for tables across connector catalogs.
+- `tosi_search()` searches for data objects across connector catalogs.
 
 - `tosi_data()` retrieves a table identified by a data path.
 
@@ -16,8 +16,8 @@ trusted service connection first; see
 
 - `tosi_source_reference()` retrieves a supported source document.
 
-Catalogs and search results list objects, not observation rows. Use the
-selected entry's canonical `object_path` for
+Catalogs and search results list data objects, not observation rows. Use
+the selected entry's canonical `object_path` for
 [inspection](https://tosidata.github.io/tosi/reference/tosi_metadata.md)
 and retrieval.
 
@@ -150,12 +150,13 @@ tosi_source_reference(reference, lang = NULL)
     connectors.
 
   - A connector ID, catalog prefix, or supported catalog URL: a
-    `tosi_dataset_catalog` tibble listing tables.
+    `tosi_dataset_catalog` tibble listing data objects.
 
   - A data path identifying a table or a supported table URL: a
     `tosi_table` containing the data.
 
-  - Search terms: a `tosi_search_results` tibble of matching tables.
+  - Search terms: a `tosi_search_results` tibble of matching data
+    objects.
 
   - A source-reference path: a
     [TosiSourceDocument](https://tosidata.github.io/tosi/reference/TosiSourceDocument.md).
@@ -181,7 +182,8 @@ tosi_source_reference(reference, lang = NULL)
 
 `tosi(query)` routes the query based on what you supply:
 
-- **Connector ID:** `tosi("eurostat")` lists the connector's tables.
+- **Connector ID:** `tosi("eurostat")` lists the connector's data
+  objects.
 
 - **Data path:** `tosi("eurostat/sdg_07_40")` retrieves the table's
   data.
@@ -231,7 +233,8 @@ In `tosi_catalog()`, `lang = c("fi", "en")` keeps existing Finnish and
 English catalog labels, and `lang = "all_languages"` keeps all available
 labels. This does not request multiple copies of the table data. In
 `tosi_search()`, `lang` controls which labels are displayed, not which
-languages are searched.
+languages are searched. In both results, the `lang` column gives the
+language code of the displayed label.
 
 ## See also
 

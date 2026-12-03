@@ -20,7 +20,7 @@ become available.
 ## How it works
 
 [`tosi()`](https://tosidata.github.io/tosi/reference/remote_frontends.md)
-is a multipurpose helper for browsing sources, finding tables, and
+is a multipurpose helper for browsing sources, finding data objects, and
 retrieving data.
 
 ### List connectors:
@@ -40,7 +40,7 @@ tosi()
 #> # ℹ 22 more rows
 ```
 
-### List tables provided by a connector:
+### List data objects provided by a connector:
 
 ``` r
 
@@ -80,7 +80,7 @@ tosi("eurostat/tps00001") # Alternatively: tosi_data("eurostat/tps00001")
 #> #   `Confidentiality status (flag)` <chr>
 ```
 
-### Search for tables:
+### Search for data objects:
 
 ``` r
 

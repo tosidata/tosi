@@ -1,10 +1,11 @@
 # Construct discovery result tables
 
 These technical constructors attach a result-kind marker class to an
-ordinary tibble. The resulting connector catalogs, dataset catalogs, and
-search results retain ordinary tibble dimensions, truncation, and
-subsetting while printing a concise identifying header. Empty dataset
-catalogs and search results print guidance instead of an empty table.
+ordinary tibble. The resulting tables retain ordinary tibble dimensions,
+truncation, and subsetting. The connector listing prints as "Available
+connectors", one connector's data objects as "Connector catalog", and
+search matches as "Search results". Empty connector catalogs and search
+results print guidance instead of an empty table.
 
 ## Usage
 

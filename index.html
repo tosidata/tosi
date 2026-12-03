@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">tosi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
 <div class="section level2">
 <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
 </h2>
-<p><code><a href="reference/remote_frontends.html">tosi()</a></code> is a multipurpose helper for browsing sources, finding tables, and retrieving data.</p>
+<p><code><a href="reference/remote_frontends.html">tosi()</a></code> is a multipurpose helper for browsing sources, finding data objects, and retrieving data.</p>
 <div class="section level3">
 <h3 id="list-connectors">List connectors:<a class="anchor" aria-label="anchor" href="#list-connectors"></a>
 </h3>
@@ -83,7 +83,7 @@
 <span><span class="co">#&gt; # ℹ 22 more rows</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="list-tables-provided-by-a-connector">List tables provided by a connector:<a class="anchor" aria-label="anchor" href="#list-tables-provided-by-a-connector"></a>
+<h3 id="list-data-objects-provided-by-a-connector">List data objects provided by a connector:<a class="anchor" aria-label="anchor" href="#list-data-objects-provided-by-a-connector"></a>
 </h3>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/remote_frontends.html">tosi</a></span><span class="op">(</span><span class="st">"eurostat"</span><span class="op">)</span>  <span class="co"># alternatively: tosi_catalog("eurostat")</span></span>
@@ -121,7 +121,7 @@
 <span><span class="co">#&gt; #   `Confidentiality status (flag)` &lt;chr&gt;</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="search-for-tables">Search for tables:<a class="anchor" aria-label="anchor" href="#search-for-tables"></a>
+<h3 id="search-for-data-objects">Search for data objects:<a class="anchor" aria-label="anchor" href="#search-for-data-objects"></a>
 </h3>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/remote_frontends.html">tosi</a></span><span class="op">(</span><span class="st">"internet use"</span><span class="op">)</span> <span class="co"># Alternatively: tosi_search("internet use")</span></span>
