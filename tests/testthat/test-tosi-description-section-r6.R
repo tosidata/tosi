@@ -30,3 +30,37 @@ test_that("description sections expose read-only source text and extensible type
     list(text = "Limitations: mixed source prose.")
   )
 })
+
+test_that("description sections require scalar strings and preserve source values", {
+  expect_error(TosiDescriptionSection$new(), "text", class = "rlang_error")
+  expect_error(TosiDescriptionSection$new(NULL), "text", class = "rlang_error")
+  for (invalid in list(NA_character_, character(0), c("A", "B"), 1)) {
+    expect_error(
+      TosiDescriptionSection$new(invalid),
+      "text",
+      class = "rlang_error"
+    )
+    expect_error(
+      TosiDescriptionSection$new("Text", title = invalid),
+      "title",
+      class = "rlang_error"
+    )
+    expect_error(
+      TosiDescriptionSection$new("Text", type = invalid),
+      "type",
+      class = "rlang_error"
+    )
+  }
+
+  empty <- TosiDescriptionSection$new("", title = "", type = "")
+  expect_identical(empty$as_list(), list(text = "", title = "", type = ""))
+  literal <- TosiDescriptionSection$new(
+    "  Text\n",
+    title = " Title ",
+    type = " new-type "
+  )
+  expect_identical(
+    literal$as_list(),
+    list(text = "  Text\n", title = " Title ", type = " new-type ")
+  )
+})

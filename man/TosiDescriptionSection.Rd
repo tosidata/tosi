@@ -51,7 +51,8 @@ section$as_list()
 \if{html}{\out{<a id="method-TosiDescriptionSection-initialize"></a>}}
 \if{latex}{\out{\hypertarget{method-TosiDescriptionSection-initialize}{}}}
 \subsection{\code{TosiDescriptionSection$new()}}{
-  Construct a source-backed description section.
+  Construct a source-backed description section. Strings
+are retained as supplied, including empty strings and whitespace.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{TosiDescriptionSection$new(text, title = NULL, type = NULL)}
@@ -60,9 +61,11 @@ section$as_list()
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{text}}{Plain section text.}
-      \item{\code{title}}{Optional source heading.}
-      \item{\code{type}}{Optional language-independent semantic type. No type is inferred.}
+      \item{\code{text}}{One non-missing character string with the section text.}
+      \item{\code{title}}{One non-missing character string with the source heading,
+or \code{NULL}.}
+      \item{\code{type}}{One non-missing character string with the semantic type,
+or \code{NULL}. No type is inferred.}
     }
     \if{html}{\out{</div>}}
   }

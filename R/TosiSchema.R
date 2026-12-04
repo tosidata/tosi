@@ -446,11 +446,13 @@ TosiSchemaAttribute <- R6Class(
 #'
 #' @section Component inspection:
 #' On a schema returned by [tosi_schema()] or attached to a
-#' [retrieved table][is_tosi_table], use `$component(id)` to look up a component
-#' and `$domain_table(id)` for its recorded domain. Each component also
-#' provides `$domain_table()` with the same return contract. Use
-#' `$column_names(col_mode)` to map component IDs to column names for a
-#' naming mode. This mapping does not describe the values in the cells.
+#' [retrieved table][is_tosi_table], iterate over `$components` in order or
+#' use `$component_ids()` to list their IDs. The list has no outer names;
+#' use `$component(id)` for exact-ID lookup and `$domain_table(id)` for its
+#' recorded domain. Each component also provides `$domain_table()` with the
+#' same return contract. Use `$column_names(col_mode)` to map component IDs
+#' to column names for a naming mode. This mapping does not describe the
+#' values in the cells.
 #'
 #' `component$domain_size()` counts the stored primary domain vector without
 #' constructing a table: `NA_integer_` when unavailable, `0L` for a recorded
@@ -482,9 +484,10 @@ TosiSchemaAttribute <- R6Class(
 #'
 #' @field object_type Optional connector-supplied object type.
 #' @field lang Scalar natural-language code or `"codes"`.
-#' @field components Non-empty ordered list of schema components.
+#' @field components Non-empty ordered, unnamed list of schema components.
 #' @field frequency Optional scalar known frequency code.
-#' @field series_key Resolved series-key component IDs.
+#' @field series_key Resolved series-key component IDs as an unnamed character
+#'   vector, or `NULL` when unavailable. An empty vector is a known empty key.
 #'
 #' @export
 TosiStructure <- R6Class(
@@ -495,11 +498,11 @@ TosiStructure <- R6Class(
     #' Construct a structural schema from package-owned schema components.
     #'
     #' @param components Non-empty ordered list of package-owned schema
-    #'   component objects.
+    #'   component objects. Outer list names are ignored; instances are shared.
     #' @param object_type Optional connector-supplied object type: `"table"`,
     #'   `"series"`, or `NULL`.
     #' @param series_key Optional ordered character vector of eligible
-    #'   series-key component IDs.
+    #'   series-key component IDs. Vector names are ignored.
     #' @param observation_count Optional actual observation count for this
     #'   object's scope; `NULL` or `NA_real_` means unknown.
     #' @param series_count Optional actual series count for this object's
@@ -537,23 +540,19 @@ TosiStructure <- R6Class(
         )
       }
 
+      components <- unname(components)
       component_ids <- map_chr(components, "id")
+      # Value always has ID "value", so uniqueness also limits its cardinality.
       if (anyDuplicated(component_ids)) {
         cli_abort("Component {.field id} values must be unique.")
       }
-      if (sum(map_lgl(components, inherits, "TosiSchemaValue")) > 1L) {
-        cli_abort("A schema may contain at most one {.cls TosiSchemaValue}.")
-      }
 
+      # Canonical constructors fix their IDs; other components cannot use them.
       valid_reserved_ids <- map_lgl(components, \(component) {
         (component$id != "time" || inherits(component, "TosiSchemaTime")) &&
           (component$id != "freq" ||
             inherits(component, "TosiSchemaFrequency")) &&
-          (component$id != "value" || inherits(component, "TosiSchemaValue")) &&
-          (!inherits(component, "TosiSchemaTime") || component$id == "time") &&
-          (!inherits(component, "TosiSchemaFrequency") ||
-            component$id == "freq") &&
-          (!inherits(component, "TosiSchemaValue") || component$id == "value")
+          (component$id != "value" || inherits(component, "TosiSchemaValue"))
       })
       if (!all(valid_reserved_ids)) {
         cli_abort(
@@ -606,6 +605,8 @@ TosiStructure <- R6Class(
           "{.field series_key} must contain unique non-missing component IDs."
         )
       }
+
+      series_key <- unname(series_key)
 
       ## Validate series_key is a subset of eligible components
       eligible_components <- private$observation_axes(components) |>
@@ -734,13 +735,21 @@ TosiStructure <- R6Class(
     },
 
     #' @description
+    #' Read the IDs of the stored components in component order.
+    #'
+    #' @return An unnamed character vector of component IDs.
+    component_ids = function() {
+      map_chr(self$components, "id")
+    },
+
+    #' @description
     #' Look up a component by its exact ID, not a list name, label, role or
     #' position. An unknown ID raises a lookup error.
     #'
     #' @param id Exact component ID.
     #' @return The existing schema component object, without cloning.
     component = function(id) {
-      index <- match(id, map_chr(self$components, "id"))
+      index <- match(id, self$component_ids())
       if (is.na(index)) {
         cli_abort("Unknown schema component ID {.val {id}}.")
       }
@@ -775,12 +784,12 @@ TosiStructure <- R6Class(
     #' @return A character vector of physical names named by component ID.
     column_names = function(col_mode = c("labels", "safe_labels", "ids")) {
       col_mode <- match.arg(col_mode)
-      component_ids <- unname(map_chr(self$components, "id"))
+      component_ids <- self$component_ids()
       if (identical(col_mode, "ids")) {
         return(stats::setNames(component_ids, component_ids))
       }
 
-      labels <- unname(map_chr(self$components, "label"))
+      labels <- map_chr(self$components, "label")
       physical_names <- switch(
         col_mode,
         labels = labels,
@@ -799,7 +808,7 @@ TosiStructure <- R6Class(
 
       canonical <- component_ids %in%
         c("time", "value") &
-        unname(map_chr(self$components, "role")) %in% c("time", "value")
+        map_chr(self$components, "role") %in% c("time", "value")
       physical_names[canonical] <- component_ids[canonical]
       protected_names <- physical_names[canonical]
       repaired_names <- make.unique(
@@ -813,7 +822,8 @@ TosiStructure <- R6Class(
     },
 
     #' @description
-    #' Return the schema as a named list, with components as named lists.
+    #' Return the schema as a named list, with an unnamed list of named
+    #' component records in component order.
     #' Count groups always contain both `actual` and `potential`; unknown
     #' counts are retained as `NULL` entries.
     #'
@@ -934,6 +944,10 @@ TosiStructure <- R6Class(
 #' read-only; direct and nested replacement fails. Construct a schema directly
 #' or bind an existing structure with `$as_schema()`.
 #'
+#' Read `$components` to iterate over the ordered, unnamed list. For ID-based
+#' access, use the inherited `$component_ids()` and `$component(id)` methods
+#' described in [TosiStructure].
+#'
 #' A `tosi_table` embeds this schema as the sole authority for its source
 #' binding, with no independent identity or version copy. Obtaining the table's
 #' `schema` attribute retains that binding. Metadata describes the delivered
@@ -959,11 +973,11 @@ TosiSchema <- R6Class(
     #' @param object_id Scalar canonical object ID.
     #' @param data_version Finite non-missing scalar `POSIXct` source version.
     #' @param components Non-empty ordered list of package-owned schema
-    #'   component objects.
+    #'   component objects. Outer list names are ignored; instances are shared.
     #' @param object_type Optional connector-supplied object type: `"table"`,
     #'   `"series"`, or `NULL`.
     #' @param series_key Optional ordered character vector of eligible
-    #'   series-key component IDs.
+    #'   series-key component IDs. Vector names are ignored.
     #' @return A new `TosiSchema` object.
     initialize = function(
       connector_id,

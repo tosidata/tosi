@@ -31,12 +31,18 @@ TosiDescriptionSection <- R6Class(
   "TosiDescriptionSection",
   portable = FALSE,
   public = list(
-    #' @description Construct a source-backed description section.
-    #' @param text Plain section text.
-    #' @param title Optional source heading.
-    #' @param type Optional language-independent semantic type. No type is inferred.
+    #' @description Construct a source-backed description section. Strings
+    #'   are retained as supplied, including empty strings and whitespace.
+    #' @param text One non-missing character string with the section text.
+    #' @param title One non-missing character string with the source heading,
+    #'   or `NULL`.
+    #' @param type One non-missing character string with the semantic type,
+    #'   or `NULL`. No type is inferred.
     #' @return A new `TosiDescriptionSection` object.
     initialize = function(text, title = NULL, type = NULL) {
+      validate_scalar_string(text, allow_empty = TRUE)
+      validate_scalar_string(title, allow_empty = TRUE, allow_null = TRUE)
+      validate_scalar_string(type, allow_empty = TRUE, allow_null = TRUE)
       private$.text <- text
       private$.title <- title
       private$.type <- type

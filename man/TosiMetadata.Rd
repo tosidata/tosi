@@ -6,9 +6,13 @@
 \description{
 \code{\link[=tosi_metadata]{tosi_metadata()}} returns a \code{TosiMetadata} containing the title, source,
 language, version, and optional description and source-reference cards.
-Fields are read-only; direct and nested replacement fails. \verb{$description_text()}
-derives complete source text, including headings, in section order. \verb{$as_list()}
-recursively projects sections and compact reference cards to ordinary lists.
+Fields are read-only; direct and nested replacement fails. Iterate over
+\verb{$description} and \verb{$source_references} in order or select a member by
+position; there is no lookup by outer list name. \verb{$description_text()}
+derives complete source text, including headings, in section order.
+\verb{$as_list()} projects each collection to an unnamed list of named member
+records in the same order.
+
 \verb{$format()} and \verb{$print()} show a compact summary. Set \code{details = TRUE}
 to include the complete source description and compact reference cards,
 without retrieving the referenced documents.
@@ -30,15 +34,16 @@ without retrieving the referenced documents.
 
     \item{\code{source_label}}{Human-facing source label.}
 
-    \item{\code{description}}{Ordinary ordered list of \link{TosiDescriptionSection} objects;
+    \item{\code{description}}{Ordered, unnamed list of \link{TosiDescriptionSection} objects;
 empty when absent. Existing instances are retained without cloning.}
 
     \item{\code{subject_area}}{Optional subject-area label.}
 
     \item{\code{next_update}}{Optional next-update date, timestamp, or string.}
 
-    \item{\code{source_references}}{A list of \link{TosiSourceReference} cards, empty if
-none are available. The cards contain links, not document bodies.}
+    \item{\code{source_references}}{Ordered, unnamed list of \link{TosiSourceReference}
+cards, empty if none are available. The cards contain links, not document
+bodies. Existing instances are retained without cloning.}
   }
   \if{html}{\out{</div>}}
 }
@@ -85,15 +90,17 @@ none are available. The cards contain links, not document bodies.}
       \item{\code{title}}{Human-facing object title.}
       \item{\code{source_label}}{Human-facing source label.}
       \item{\code{source_object_id}}{Optional source-native object identifier.}
-      \item{\code{description}}{\code{NULL}, plain scalar text, one \link{TosiDescriptionSection},
-or an ordinary ordered list of section instances. \code{NULL} becomes an empty
-list; text becomes one unclassified section; a single section becomes a
-one-element list. Collections omit \code{NULL} entries and retain section
-instances and order. No headings or types are inferred from prose.}
+      \item{\code{description}}{\code{NULL}, one non-missing character string, one
+\link{TosiDescriptionSection}, or an ordered list of sections. \code{NULL} becomes
+an empty list; text (including \code{""}) becomes one unclassified section;
+a single section becomes a one-element list. Collections omit \code{NULL}
+entries and retain section instances, order and repeats. Outer list
+names are ignored; use the section's \code{title} for a source heading.
+No headings or types are inferred from prose.}
       \item{\code{subject_area}}{Optional subject-area label.}
       \item{\code{next_update}}{Optional next-update date, timestamp, or string.}
-      \item{\code{source_references}}{Genuine compact \code{TosiSourceReference} card or
-list of cards.}
+      \item{\code{source_references}}{One \link{TosiSourceReference} card or a list of
+cards. Outer names are ignored; order and repeats are kept.}
     }
     \if{html}{\out{</div>}}
   }
@@ -106,8 +113,8 @@ list of cards.}
 \if{html}{\out{<a id="method-TosiMetadata-as_list"></a>}}
 \if{latex}{\out{\hypertarget{method-TosiMetadata-as_list}{}}}
 \subsection{\code{TosiMetadata$as_list()}}{
-  Return the metadata as a named list, recursively projecting description
-sections and source-reference cards to named lists.
+  Return the metadata as a named list. The description and source-reference
+collections are unnamed lists of named records.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{TosiMetadata$as_list()}

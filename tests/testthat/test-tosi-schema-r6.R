@@ -47,6 +47,12 @@ test_that("exact-ID lookup and domain inspection preserve schema state", {
     lang = "en",
     components = list(alias = components[[2L]])
   )
+  expect_identical(named_schema$components, list(components[[2L]]))
+  expect_identical(
+    named_schema$as_list()$components,
+    list(components[[2L]]$as_list())
+  )
+  expect_identical(named_schema$component_ids(), "region")
   expect_identical(named_schema$component("region"), components[[2L]])
   expect_error(named_schema$component("alias"), "Unknown.*alias")
 
@@ -595,7 +601,7 @@ test_that("schema naming allocates from all components without changing schema",
     }
     expect_identical(schema$column_names(), schema$column_names("labels"))
     expect_identical(schema$as_list(), original)
-    expect_identical(schema$components, components)
+    expect_identical(schema$components, unname(components))
     expect_identical(names(schema), fields)
   }
 })
@@ -898,9 +904,24 @@ test_that("structural series keys retain derivation and ordered eligibility", {
     components = components,
     object_type = "series",
     lang = "codes",
-    series_key = "kind"
+    series_key = c(alias = "kind")
   )
   expect_identical(schema$series_key, "kind")
+  expect_identical(schema$as_list()$series_key, "kind")
+  expect_null(TosiStructure$new(components, "series", "en")$series_key)
+  expect_identical(
+    TosiStructure$new(
+      components,
+      "series",
+      "en",
+      series_key = character(0)
+    )$series_key,
+    character(0)
+  )
+  expect_identical(
+    TosiStructure$new(list(TosiSchemaTime$new()), "series", "en")$series_key,
+    character(0)
+  )
   expect_error(
     TosiStructure$new(components = components, lang = "en", series_key = "geo"),
     "series_key",

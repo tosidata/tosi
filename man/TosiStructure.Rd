@@ -13,11 +13,13 @@ methods. Fields are read-only; direct and nested replacement fails.
 \section{Component inspection}{
 
 On a schema returned by \code{\link[=tosi_schema]{tosi_schema()}} or attached to a
-\link[=is_tosi_table]{retrieved table}, use \verb{$component(id)} to look up a component
-and \verb{$domain_table(id)} for its recorded domain. Each component also
-provides \verb{$domain_table()} with the same return contract. Use
-\verb{$column_names(col_mode)} to map component IDs to column names for a
-naming mode. This mapping does not describe the values in the cells.
+\link[=is_tosi_table]{retrieved table}, iterate over \verb{$components} in order or
+use \verb{$component_ids()} to list their IDs. The list has no outer names;
+use \verb{$component(id)} for exact-ID lookup and \verb{$domain_table(id)} for its
+recorded domain. Each component also provides \verb{$domain_table()} with the
+same return contract. Use \verb{$column_names(col_mode)} to map component IDs
+to column names for a naming mode. This mapping does not describe the
+values in the cells.
 
 \code{component$domain_size()} counts the stored primary domain vector without
 constructing a table: \code{NA_integer_} when unavailable, \code{0L} for a recorded
@@ -55,11 +57,12 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
 
     \item{\code{lang}}{Scalar natural-language code or \code{"codes"}.}
 
-    \item{\code{components}}{Non-empty ordered list of schema components.}
+    \item{\code{components}}{Non-empty ordered, unnamed list of schema components.}
 
     \item{\code{frequency}}{Optional scalar known frequency code.}
 
-    \item{\code{series_key}}{Resolved series-key component IDs.}
+    \item{\code{series_key}}{Resolved series-key component IDs as an unnamed character
+vector, or \code{NULL} when unavailable. An empty vector is a known empty key.}
   }
   \if{html}{\out{</div>}}
 }
@@ -72,6 +75,7 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
     \item \href{#method-TosiStructure-n_series}{\code{TosiStructure$n_series()}}
     \item \href{#method-TosiStructure-as_schema}{\code{TosiStructure$as_schema()}}
     \item \href{#method-TosiStructure-print}{\code{TosiStructure$print()}}
+    \item \href{#method-TosiStructure-component_ids}{\code{TosiStructure$component_ids()}}
     \item \href{#method-TosiStructure-component}{\code{TosiStructure$component()}}
     \item \href{#method-TosiStructure-domain_table}{\code{TosiStructure$domain_table()}}
     \item \href{#method-TosiStructure-column_names}{\code{TosiStructure$column_names()}}
@@ -101,13 +105,13 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{components}}{Non-empty ordered list of package-owned schema
-component objects.}
+component objects. Outer list names are ignored; instances are shared.}
       \item{\code{object_type}}{Optional connector-supplied object type: \code{"table"},
 \code{"series"}, or \code{NULL}.}
       \item{\code{lang}}{Scalar natural-language code or \code{"codes"}.}
       \item{\code{frequency}}{Optional scalar known frequency code.}
       \item{\code{series_key}}{Optional ordered character vector of eligible
-series-key component IDs.}
+series-key component IDs. Vector names are ignored.}
       \item{\code{observation_count}}{Optional actual observation count for this
 object's scope; \code{NULL} or \code{NA_real_} means unknown.}
       \item{\code{series_count}}{Optional actual series count for this object's
@@ -236,6 +240,21 @@ unrecorded from recorded empty domains.
 }
 
 \if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-TosiStructure-component_ids"></a>}}
+\if{latex}{\out{\hypertarget{method-TosiStructure-component_ids}{}}}
+\subsection{\code{TosiStructure$component_ids()}}{
+  Read the IDs of the stored components in component order.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{TosiStructure$component_ids()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    An unnamed character vector of component IDs.
+  }
+}
+
+\if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-TosiStructure-component"></a>}}
 \if{latex}{\out{\hypertarget{method-TosiStructure-component}{}}}
 \subsection{\code{TosiStructure$component()}}{
@@ -318,7 +337,8 @@ including undelivered Attributes.
 \if{html}{\out{<a id="method-TosiStructure-as_list"></a>}}
 \if{latex}{\out{\hypertarget{method-TosiStructure-as_list}{}}}
 \subsection{\code{TosiStructure$as_list()}}{
-  Return the schema as a named list, with components as named lists.
+  Return the schema as a named list, with an unnamed list of named
+component records in component order.
 Count groups always contain both \code{actual} and \code{potential}; unknown
 counts are retained as \code{NULL} entries.
   \subsection{Usage}{

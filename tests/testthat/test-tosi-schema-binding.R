@@ -198,6 +198,53 @@ test_that("binding matches construction and shares unchanged components", {
   expect_false("reference" %in% names(structure))
 })
 
+test_that("component aliases do not affect projections, series keys, or binding", {
+  version <- as.POSIXct("2025-01-02", tz = "UTC")
+  ids <- c("geo", "kind", "time", "value")
+  components <- list(
+    TosiSchemaDimension$new(
+      "geo",
+      domain_codes = c("SE", "FI"),
+      domain_labels = c("Sweden", "Finland"),
+      domain_notes = c(NA_character_, "Source note")
+    ),
+    TosiSchemaDimension$new("kind"),
+    TosiSchemaTime$new(),
+    TosiSchemaValue$new()
+  )
+  baseline <- TosiStructure$new(components, "series", "en")
+  bound_baseline <- baseline$as_schema("statfin", "trade", version)
+  for (input in list(
+    components,
+    stats::setNames(components, ids),
+    stats::setNames(components, c("region", "type", "period", "measure"))
+  )) {
+    derived <- TosiStructure$new(input, "series", "en")
+    bound <- derived$as_schema("statfin", "trade", version)
+    explicit <- TosiSchema$new(
+      "statfin",
+      "trade",
+      version,
+      input,
+      "series",
+      "en",
+      series_key = c(region = "geo", type = "kind")
+    )
+
+    expect_identical(derived$as_list(), baseline$as_list())
+    for (model in list(derived, bound, explicit)) {
+      expect_identical(model$components, components)
+      expect_identical(model$component_ids(), ids)
+      expect_identical(model$series_key, c("geo", "kind"))
+      expect_identical(model$column_names("ids"), stats::setNames(ids, ids))
+    }
+    expect_identical(bound$as_list(), bound_baseline$as_list())
+    expect_identical(explicit$as_list(), bound_baseline$as_list())
+    expect_identical(bound$component("geo"), components[[1L]])
+    expect_identical(bound$domain_table("geo"), components[[1L]]$domain_table())
+  }
+})
+
 test_that("bound schemas bind again without changing their source binding", {
   version <- as.POSIXct("2025-01-02", tz = "UTC")
   schema <- TosiSchema$new(

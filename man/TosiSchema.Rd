@@ -9,6 +9,10 @@ identity and version. Inherited structure and source-binding fields are
 read-only; direct and nested replacement fails. Construct a schema directly
 or bind an existing structure with \verb{$as_schema()}.
 
+Read \verb{$components} to iterate over the ordered, unnamed list. For ID-based
+access, use the inherited \verb{$component_ids()} and \verb{$component(id)} methods
+described in \link{TosiStructure}.
+
 A \code{tosi_table} embeds this schema as the sole authority for its source
 binding, with no independent identity or version copy. Obtaining the table's
 \code{schema} attribute retains that binding. Metadata describes the delivered
@@ -44,6 +48,7 @@ version.}
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="as_schema"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-as_schema'><code>TosiStructure$as_schema()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="column_names"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-column_names'><code>TosiStructure$column_names()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="component"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-component'><code>TosiStructure$component()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="component_ids"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-component_ids'><code>TosiStructure$component_ids()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="domain_table"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-domain_table'><code>TosiStructure$domain_table()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="frequencies"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-frequencies'><code>TosiStructure$frequencies()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="n_observations"><a href='../../tosi/html/TosiStructure.html#method-TosiStructure-n_observations'><code>TosiStructure$n_observations()</code></a></span></li>
@@ -80,13 +85,13 @@ source input it describes.
       \item{\code{object_id}}{Scalar canonical object ID.}
       \item{\code{data_version}}{Finite non-missing scalar \code{POSIXct} source version.}
       \item{\code{components}}{Non-empty ordered list of package-owned schema
-component objects.}
+component objects. Outer list names are ignored; instances are shared.}
       \item{\code{object_type}}{Optional connector-supplied object type: \code{"table"},
 \code{"series"}, or \code{NULL}.}
       \item{\code{lang}}{Scalar natural-language code or \code{"codes"}.}
       \item{\code{frequency}}{Optional scalar known frequency code.}
       \item{\code{series_key}}{Optional ordered character vector of eligible
-series-key component IDs.}
+series-key component IDs. Vector names are ignored.}
       \item{\code{observation_count}}{Optional actual observation count for this
 object's scope; \code{NULL} or \code{NA_real_} means unknown.}
       \item{\code{series_count}}{Optional actual series count for this object's

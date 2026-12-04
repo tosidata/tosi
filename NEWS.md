@@ -1,5 +1,17 @@
 # tosi (development version)
 
+* Newly constructed metadata and schemas use ordered, unnamed lists for
+  description sections, source-reference cards, and components, both on the
+  live object and in `$as_list()`. Read those fields to iterate. For schemas,
+  use `$component(id)` instead of outer-name lookup and `$component_ids()` to
+  list IDs in order. Names on `series_key` inputs are ignored. Installing the
+  update does not upgrade saved objects; obtain fresh results from a matched
+  producer and client.
+* `TosiDescriptionSection$new()` now requires `text` to be one non-missing
+  character string. `title` and `type` must each be one non-missing character
+  string or `NULL`. Empty strings are preserved. Plain-text metadata descriptions
+  use the same `text` check.
+
 # tosi 0.2.1
 
 * The `language` column in catalog and search results is now named `lang`.

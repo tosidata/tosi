@@ -94,7 +94,8 @@ test_that("TosiMetadata rejects resolved documents as compact cards", {
     source = "Mock source"
   )
 
-  expect_error(
+  card <- TosiSourceReference$new(document$uri, document$title, "notes", "en")
+  new_metadata <- function(source_references) {
     TosiMetadata$new(
       connector_id = "mock",
       object_id = "pop",
@@ -102,9 +103,18 @@ test_that("TosiMetadata rejects resolved documents as compact cards", {
       lang = "en",
       title = "Population",
       source_label = "Mock source",
-      source_references = list(document)
-    ),
-    class = "rlang_error"
+      source_references = source_references
+    )
+  }
+  expect_error(new_metadata(document), "source_references.*TosiSourceReference")
+  expect_error(
+    new_metadata(list(card, document)),
+    "source_references.*TosiSourceReference"
+  )
+  expect_error(new_metadata(NULL), "source_references.*TosiSourceReference")
+  expect_error(
+    new_metadata(list(card, NULL)),
+    "source_references.*TosiSourceReference"
   )
 })
 
@@ -173,7 +183,81 @@ test_that("metadata normalizes descriptions once and extracts complete source te
     list(list(text = "Limitations: mixed source prose."))
   )
   expect_identical(plain$description_text(), "Limitations: mixed source prose.")
-  expect_identical(new_metadata()$description, list())
-  expect_identical(new_metadata(list(NULL))$description, list())
-  expect_identical(new_metadata()$description_text(), "")
+  absent <- new_metadata()
+  expect_identical(absent$description, list())
+  expect_identical(absent$source_references, list())
+  expect_identical(absent$as_list()$description, list())
+  expect_identical(absent$as_list()$source_references, list())
+  expect_identical(new_metadata(list(omitted = NULL))$description, list())
+  expect_identical(absent$description_text(), "")
+
+  expect_identical(
+    new_metadata("")$as_list()$description,
+    list(list(text = ""))
+  )
+  expect_error(new_metadata(NA_character_), "text", class = "rlang_error")
+  expect_error(
+    new_metadata(list(sections[[1]], NULL, "Raw text")),
+    "description.*TosiDescriptionSection"
+  )
+  expect_error(
+    new_metadata(list(sections[[1]], TosiSchemaDimension$new("geo"))),
+    "description.*TosiDescriptionSection"
+  )
+})
+
+test_that("metadata collections ignore outer aliases but retain order and repeated members", {
+  section <- TosiDescriptionSection$new(
+    "Survey estimates.",
+    title = "Methodology"
+  )
+  other_section <- TosiDescriptionSection$new("Source context")
+  reference <- TosiSourceReference$new(
+    uri = "tosi://source-reference/mock/pop/source-metadata",
+    title = "Source metadata",
+    relationship = "notes",
+    lang = "en"
+  )
+  other_reference <- TosiSourceReference$new(
+    uri = "tosi://source-reference/mock/pop/survey",
+    title = "Survey",
+    relationship = "notes",
+    lang = "en"
+  )
+  sections <- list(section, other_section, section)
+  references <- list(reference, other_reference, reference)
+  new_metadata <- function(description, source_references) {
+    TosiMetadata$new(
+      "mock",
+      "pop",
+      as.POSIXct("2025-01-01", tz = "UTC"),
+      "en",
+      "Population",
+      "Source",
+      description = description,
+      source_references = source_references
+    )
+  }
+  baseline <- new_metadata(sections, references)$as_list()
+  expect_identical(
+    baseline$description,
+    map(sections, \(section) section$as_list())
+  )
+  expect_identical(
+    baseline$source_references,
+    map(references, \(reference) reference$as_list())
+  )
+
+  for (aliases in list(
+    c("Methodology", "Context", "Methodology"),
+    c("a", "b", "a")
+  )) {
+    metadata <- new_metadata(
+      c(stats::setNames(sections, aliases), list(omitted = NULL)),
+      stats::setNames(references, aliases)
+    )
+    expect_identical(metadata$description, sections)
+    expect_identical(metadata$source_references, references)
+    expect_identical(metadata$as_list(), baseline)
+  }
 })

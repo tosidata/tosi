@@ -2,9 +2,13 @@
 #'
 #' [tosi_metadata()] returns a `TosiMetadata` containing the title, source,
 #' language, version, and optional description and source-reference cards.
-#' Fields are read-only; direct and nested replacement fails. `$description_text()`
-#' derives complete source text, including headings, in section order. `$as_list()`
-#' recursively projects sections and compact reference cards to ordinary lists.
+#' Fields are read-only; direct and nested replacement fails. Iterate over
+#' `$description` and `$source_references` in order or select a member by
+#' position; there is no lookup by outer list name. `$description_text()`
+#' derives complete source text, including headings, in section order.
+#' `$as_list()` projects each collection to an unnamed list of named member
+#' records in the same order.
+#'
 #' `$format()` and `$print()` show a compact summary. Set `details = TRUE`
 #' to include the complete source description and compact reference cards,
 #' without retrieving the referenced documents.
@@ -16,12 +20,13 @@
 #' @field lang Natural-language code used by scalar labels.
 #' @field title Human-facing object title.
 #' @field source_label Human-facing source label.
-#' @field description Ordinary ordered list of [TosiDescriptionSection] objects;
+#' @field description Ordered, unnamed list of [TosiDescriptionSection] objects;
 #'   empty when absent. Existing instances are retained without cloning.
 #' @field subject_area Optional subject-area label.
 #' @field next_update Optional next-update date, timestamp, or string.
-#' @field source_references A list of [TosiSourceReference] cards, empty if
-#'   none are available. The cards contain links, not document bodies.
+#' @field source_references Ordered, unnamed list of [TosiSourceReference]
+#'   cards, empty if none are available. The cards contain links, not document
+#'   bodies. Existing instances are retained without cloning.
 #'
 #' @export
 TosiMetadata <- R6Class(
@@ -38,15 +43,17 @@ TosiMetadata <- R6Class(
     #' @param title Human-facing object title.
     #' @param source_label Human-facing source label.
     #' @param source_object_id Optional source-native object identifier.
-    #' @param description `NULL`, plain scalar text, one [TosiDescriptionSection],
-    #'   or an ordinary ordered list of section instances. `NULL` becomes an empty
-    #'   list; text becomes one unclassified section; a single section becomes a
-    #'   one-element list. Collections omit `NULL` entries and retain section
-    #'   instances and order. No headings or types are inferred from prose.
+    #' @param description `NULL`, one non-missing character string, one
+    #'   [TosiDescriptionSection], or an ordered list of sections. `NULL` becomes
+    #'   an empty list; text (including `""`) becomes one unclassified section;
+    #'   a single section becomes a one-element list. Collections omit `NULL`
+    #'   entries and retain section instances, order and repeats. Outer list
+    #'   names are ignored; use the section's `title` for a source heading.
+    #'   No headings or types are inferred from prose.
     #' @param subject_area Optional subject-area label.
     #' @param next_update Optional next-update date, timestamp, or string.
-    #' @param source_references Genuine compact `TosiSourceReference` card or
-    #'   list of cards.
+    #' @param source_references One [TosiSourceReference] card or a list of
+    #'   cards. Outer names are ignored; order and repeats are kept.
     #'
     #' @return A new `TosiMetadata` object.
     initialize = function(
@@ -86,30 +93,38 @@ TosiMetadata <- R6Class(
         arg = "subject_area"
       )
       validate_optional_next_update(next_update, "next_update")
-      if (
-        R6::is.R6(source_references) &&
-          inherits(source_references, "TosiSourceReference")
-      ) {
+      if (inherits(source_references, "TosiSourceReference")) {
         source_references <- list(source_references)
-      }
-      if (!is.list(source_references)) {
+      } else if (
+        !is.list(source_references) ||
+          !all(map_lgl(source_references, inherits, "TosiSourceReference"))
+      ) {
         cli_abort(paste0(
-          "{.field source_references} must be a genuine ",
-          "{.cls TosiSourceReference} or list of them."
+          "{.field source_references} must be a {.cls TosiSourceReference} ",
+          "or a list of cards."
         ))
       }
-      valid_source_references <- map_lgl(
-        source_references,
-        \(reference) {
-          R6::is.R6(reference) &&
-            inherits(reference, "TosiSourceReference")
+
+      if (is.null(description)) {
+        description <- list()
+      } else if (is.character(description)) {
+        description <- list(TosiDescriptionSection$new(text = description))
+      } else if (inherits(description, "TosiDescriptionSection")) {
+        description <- list(description)
+      } else {
+        if (!is.list(description)) {
+          cli_abort(paste0(
+            "{.field description} must be text, a {.cls TosiDescriptionSection}, ",
+            "or a list of sections."
+          ))
         }
-      )
-      if (!all(valid_source_references)) {
-        cli_abort(paste0(
-          "{.field source_references} must contain only genuine ",
-          "{.cls TosiSourceReference} objects."
-        ))
+        description <- discard(description, is.null)
+        if (!all(map_lgl(description, inherits, "TosiDescriptionSection"))) {
+          cli_abort(paste0(
+            "{.field description} must contain only ",
+            "{.cls TosiDescriptionSection} objects."
+          ))
+        }
       }
 
       private$.connector_id <- canonical_connector_id
@@ -119,22 +134,17 @@ TosiMetadata <- R6Class(
       private$.lang <- lang
       private$.title <- title
       private$.source_label <- source_label
-      if (is.character(description)) {
-        description <- list(TosiDescriptionSection$new(text = description))
-      } else if (inherits(description, "TosiDescriptionSection")) {
-        description <- list(description)
-      }
-      private$.description <- discard(description %||% list(), is.null)
+      private$.description <- unname(description)
       private$.subject_area <- subject_area
       private$.next_update <- next_update
-      private$.source_references <- source_references
+      private$.source_references <- unname(source_references)
 
       invisible(self)
     },
 
     #' @description
-    #' Return the metadata as a named list, recursively projecting description
-    #' sections and source-reference cards to named lists.
+    #' Return the metadata as a named list. The description and source-reference
+    #' collections are unnamed lists of named records.
     #'
     #' @return A named list containing ordinary metadata, sections and cards.
     as_list = function() {
