@@ -3,6 +3,9 @@
 identity and version. Inherited structure and source-binding fields are
 read-only; direct and nested replacement fails. Construct a schema directly
 or bind an existing structure with $as_schema().
+Read $components to iterate over the ordered, unnamed list. For ID-based
+access, use the inherited $component_ids() and $component(id) methods
+described in TosiStructure.
 A tosi_table embeds this schema as the sole authority for its source
 binding, with no independent identity or version copy. Obtaining the table's
 schema attribute retains that binding. Metadata describes the delivered
@@ -11,6 +14,9 @@ are technical exports, not an external subclassing interface."><meta property="o
 identity and version. Inherited structure and source-binding fields are
 read-only; direct and nested replacement fails. Construct a schema directly
 or bind an existing structure with $as_schema().
+Read $components to iterate over the ordered, unnamed list. For ID-based
+access, use the inherited $component_ids() and $component(id) methods
+described in TosiStructure.
 A tosi_table embeds this schema as the sole authority for its source
 binding, with no independent identity or version copy. Obtaining the table's
 schema attribute retains that binding. Metadata describes the delivered
@@ -23,7 +29,7 @@ are technical exports, not an external subclassing interface."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tosi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +61,9 @@ are technical exports, not an external subclassing interface."></head><body>
 identity and version. Inherited structure and source-binding fields are
 read-only; direct and nested replacement fails. Construct a schema directly
 or bind an existing structure with <code>$as_schema()</code>.</p>
+<p>Read <code>$components</code> to iterate over the ordered, unnamed list. For ID-based
+access, use the inherited <code>$component_ids()</code> and <code>$component(id)</code> methods
+described in <a href="TosiStructure.html">TosiStructure</a>.</p>
 <p>A <code>tosi_table</code> embeds this schema as the sole authority for its source
 binding, with no independent identity or version copy. Obtaining the table's
 <code>schema</code> attribute retains that binding. Metadata describes the delivered
@@ -96,6 +105,7 @@ version.</p></dd>
 </ul></div><p><details><summary>Inherited methods</summary><ul><li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="as_schema"><a href="TosiStructure.html#method-as_schema"><code>TosiStructure$as_schema()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="column_names"><a href="TosiStructure.html#method-column_names"><code>TosiStructure$column_names()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="component"><a href="TosiStructure.html#method-component"><code>TosiStructure$component()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="component_ids"><a href="TosiStructure.html#method-component_ids"><code>TosiStructure$component_ids()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="domain_table"><a href="TosiStructure.html#method-domain_table"><code>TosiStructure$domain_table()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="frequencies"><a href="TosiStructure.html#method-frequencies"><code>TosiStructure$frequencies()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="tosi" data-topic="TosiStructure" data-id="n_observations"><a href="TosiStructure.html#method-n_observations"><code>TosiStructure$n_observations()</code></a></span></li>
@@ -131,7 +141,7 @@ source input it describes.</p><div class="section">
 
       <dt><code>components</code></dt>
 <dd><p>Non-empty ordered list of package-owned schema
-component objects.</p></dd>
+component objects. Outer list names are ignored; instances are shared.</p></dd>
 
       <dt><code>object_type</code></dt>
 <dd><p>Optional connector-supplied object type: <code>"table"</code>,
@@ -145,7 +155,7 @@ component objects.</p></dd>
 
       <dt><code>series_key</code></dt>
 <dd><p>Optional ordered character vector of eligible
-series-key component IDs.</p></dd>
+series-key component IDs. Vector names are ignored.</p></dd>
 
       <dt><code>observation_count</code></dt>
 <dd><p>Optional actual observation count for this

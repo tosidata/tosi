@@ -15,7 +15,7 @@ methods. Fields are read-only; direct and nested replacement fails."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">tosi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,11 +56,13 @@ methods. Fields are read-only; direct and nested replacement fails.</p>
 
 
 <p>On a schema returned by <code><a href="tosi_metadata.html">tosi_schema()</a></code> or attached to a
-<a href="tosi_table.html">retrieved table</a>, use <code>$component(id)</code> to look up a component
-and <code>$domain_table(id)</code> for its recorded domain. Each component also
-provides <code>$domain_table()</code> with the same return contract. Use
-<code>$column_names(col_mode)</code> to map component IDs to column names for a
-naming mode. This mapping does not describe the values in the cells.</p>
+<a href="tosi_table.html">retrieved table</a>, iterate over <code>$components</code> in order or
+use <code>$component_ids()</code> to list their IDs. The list has no outer names;
+use <code>$component(id)</code> for exact-ID lookup and <code>$domain_table(id)</code> for its
+recorded domain. Each component also provides <code>$domain_table()</code> with the
+same return contract. Use <code>$column_names(col_mode)</code> to map component IDs
+to column names for a naming mode. This mapping does not describe the
+values in the cells.</p>
 <p><code>component$domain_size()</code> counts the stored primary domain vector without
 constructing a table: <code>NA_integer_</code> when unavailable, <code>0L</code> for a recorded
 empty domain.</p>
@@ -96,7 +98,7 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
 
 
     <dt><code>components</code></dt>
-<dd><p>Non-empty ordered list of schema components.</p></dd>
+<dd><p>Non-empty ordered, unnamed list of schema components.</p></dd>
 
 
     <dt><code>frequency</code></dt>
@@ -104,7 +106,8 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
 
 
     <dt><code>series_key</code></dt>
-<dd><p>Resolved series-key component IDs.</p></dd>
+<dd><p>Resolved series-key component IDs as an unnamed character
+vector, or <code>NULL</code> when unavailable. An empty vector is a known empty key.</p></dd>
 
 
 </dl><p></p></div>
@@ -120,6 +123,7 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
 <li><p><a href="#method-TosiStructure-n_series"><code>TosiStructure$n_series()</code></a></p></li>
 <li><p><a href="#method-TosiStructure-as_schema"><code>TosiStructure$as_schema()</code></a></p></li>
 <li><p><a href="#method-TosiStructure-print"><code>TosiStructure$print()</code></a></p></li>
+<li><p><a href="#method-TosiStructure-component_ids"><code>TosiStructure$component_ids()</code></a></p></li>
 <li><p><a href="#method-TosiStructure-component"><code>TosiStructure$component()</code></a></p></li>
 <li><p><a href="#method-TosiStructure-domain_table"><code>TosiStructure$domain_table()</code></a></p></li>
 <li><p><a href="#method-TosiStructure-column_names"><code>TosiStructure$column_names()</code></a></p></li>
@@ -142,7 +146,7 @@ frequency strings and Date/POSIXct endpoints. Ranges do not populate
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>components</code></dt>
 <dd><p>Non-empty ordered list of package-owned schema
-component objects.</p></dd>
+component objects. Outer list names are ignored; instances are shared.</p></dd>
 
       <dt><code>object_type</code></dt>
 <dd><p>Optional connector-supplied object type: <code>"table"</code>,
@@ -156,7 +160,7 @@ component objects.</p></dd>
 
       <dt><code>series_key</code></dt>
 <dd><p>Optional ordered character vector of eligible
-series-key component IDs.</p></dd>
+series-key component IDs. Vector names are ignored.</p></dd>
 
       <dt><code>observation_count</code></dt>
 <dd><p>Optional actual observation count for this
@@ -279,11 +283,23 @@ unrecorded from recorded empty domains.</p><div class="section">
 
 </div>
 
+<p></p><hr><a id="method-TosiStructure-component_ids"></a><div class="section">
+<h3 id="tosistructure-component-ids-"><code>TosiStructure$component_ids()</code><a class="anchor" aria-label="anchor" href="#tosistructure-component-ids-"></a></h3>
+<p>Read the IDs of the stored components in component order.</p><div class="section">
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TosiStructure</span><span class="op">$</span><span class="fu">component_ids</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
+<p>An unnamed character vector of component IDs.</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-TosiStructure-component"></a><div class="section">
 <h3 id="tosistructure-component-"><code>TosiStructure$component()</code><a class="anchor" aria-label="anchor" href="#tosistructure-component-"></a></h3>
 <p>Look up a component by its exact ID, not a list name, label, role or
 position. An unknown ID raises a lookup error.</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TosiStructure</span><span class="op">$</span><span class="fu">component</span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
@@ -293,7 +309,7 @@ position. An unknown ID raises a lookup error.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
+<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
 <p>The existing schema component object, without cloning.</p>
 </div>
 
@@ -305,7 +321,7 @@ position. An unknown ID raises a lookup error.</p><div class="section">
 <code>$domain_table()</code> method. An unknown ID raises a lookup error.
 Domain values are not translated into source filters; filter conventions
 are source-specific.</p><div class="section">
-<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TosiStructure</span><span class="op">$</span><span class="fu">domain_table</span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
@@ -315,7 +331,7 @@ are source-specific.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
+<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
 <p>A tibble in source order with <code>code</code> and optional <code>label</code>/<code>note</code>,
 <code>time</code>, or <code>frequency</code> columns, preserving vector types including
 native Date/POSIXct and frequency values. Returns <code>NULL</code> for an
@@ -333,7 +349,7 @@ to safe IDs, and <code>"ids"</code> uses canonical component IDs. Label modes fa
 back to IDs with a warning when labels are blank, protect canonical Time
 and Value names, and repair collisions across the complete structure,
 including undelivered Attributes.</p><div class="section">
-<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
+<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TosiStructure</span><span class="op">$</span><span class="fu">column_names</span><span class="op">(</span>col_mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"labels"</span>, <span class="st">"safe_labels"</span>, <span class="st">"ids"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
@@ -343,7 +359,7 @@ including undelivered Attributes.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
 <p>A character vector of physical names named by component ID.</p>
 </div>
 
@@ -351,13 +367,14 @@ including undelivered Attributes.</p><div class="section">
 
 <p></p><hr><a id="method-TosiStructure-as_list"></a><div class="section">
 <h3 id="tosistructure-as-list-"><code>TosiStructure$as_list()</code><a class="anchor" aria-label="anchor" href="#tosistructure-as-list-"></a></h3>
-<p>Return the schema as a named list, with components as named lists.
+<p>Return the schema as a named list, with an unnamed list of named
+component records in component order.
 Count groups always contain both <code>actual</code> and <code>potential</code>; unknown
 counts are retained as <code>NULL</code> entries.</p><div class="section">
-<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
+<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TosiStructure</span><span class="op">$</span><span class="fu">as_list</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
 <p>A named list containing the schema fields, components and
 <code>observation_count</code> and <code>series_count</code> groups.</p>
 </div>
@@ -367,7 +384,7 @@ counts are retained as <code>NULL</code> entries.</p><div class="section">
 <p></p><hr><a id="method-TosiStructure-clone"></a><div class="section">
 <h3 id="tosistructure-clone-"><code>TosiStructure$clone()</code><a class="anchor" aria-label="anchor" href="#tosistructure-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TosiStructure</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-7">Arguments<a class="anchor" aria-label="anchor" href="#arguments-7"></a></h4>

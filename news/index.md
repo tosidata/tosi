@@ -1,6 +1,13 @@
 # Changelog
 
-## tosi (development version)
+## tosi 0.2.2
+
+- New metadata and schemas use ordered, unnamed lists for description
+  sections, source references, and components. Use
+  `schema$component(id)` for lookup and `schema$component_ids()` to list
+  IDs. Re-fetch results from an updated server to get the new shape;
+  saved objects are unchanged.
+- Metadata descriptions are validated more strictly.
 
 ## tosi 0.2.1
 

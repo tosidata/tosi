@@ -13,12 +13,13 @@ read-only; direct and nested replacement fails.
 On a schema returned by
 [`tosi_schema()`](https://tosidata.github.io/tosi/reference/tosi_metadata.md)
 or attached to a [retrieved
-table](https://tosidata.github.io/tosi/reference/tosi_table.md), use
-`$component(id)` to look up a component and `$domain_table(id)` for its
-recorded domain. Each component also provides `$domain_table()` with the
-same return contract. Use `$column_names(col_mode)` to map component IDs
-to column names for a naming mode. This mapping does not describe the
-values in the cells.
+table](https://tosidata.github.io/tosi/reference/tosi_table.md), iterate
+over `$components` in order or use `$component_ids()` to list their IDs.
+The list has no outer names; use `$component(id)` for exact-ID lookup
+and `$domain_table(id)` for its recorded domain. Each component also
+provides `$domain_table()` with the same return contract. Use
+`$column_names(col_mode)` to map component IDs to column names for a
+naming mode. This mapping does not describe the values in the cells.
 
 `component$domain_size()` counts the stored primary domain vector
 without constructing a table: `NA_integer_` when unavailable, `0L` for a
@@ -62,7 +63,7 @@ do not populate `$frequencies()` or establish an enumerated Time domain.
 
 - `components`:
 
-  Non-empty ordered list of schema components.
+  Non-empty ordered, unnamed list of schema components.
 
 - `frequency`:
 
@@ -70,7 +71,8 @@ do not populate `$frequencies()` or establish an enumerated Time domain.
 
 - `series_key`:
 
-  Resolved series-key component IDs.
+  Resolved series-key component IDs as an unnamed character vector, or
+  `NULL` when unavailable. An empty vector is a known empty key.
 
 ## Methods
 
@@ -87,6 +89,8 @@ do not populate `$frequencies()` or establish an enumerated Time domain.
 - [`TosiStructure$as_schema()`](#method-TosiStructure-as_schema)
 
 - [`TosiStructure$print()`](#method-TosiStructure-print)
+
+- [`TosiStructure$component_ids()`](#method-TosiStructure-component_ids)
 
 - [`TosiStructure$component()`](#method-TosiStructure-component)
 
@@ -121,6 +125,7 @@ Construct a structural schema from package-owned schema components.
 - `components`:
 
   Non-empty ordered list of package-owned schema component objects.
+  Outer list names are ignored; instances are shared.
 
 - `object_type`:
 
@@ -138,7 +143,7 @@ Construct a structural schema from package-owned schema components.
 - `series_key`:
 
   Optional ordered character vector of eligible series-key component
-  IDs.
+  IDs. Vector names are ignored.
 
 - `observation_count`:
 
@@ -269,6 +274,20 @@ This schema object, invisibly and without mutation.
 
 ------------------------------------------------------------------------
 
+### `TosiStructure$component_ids()`
+
+Read the IDs of the stored components in component order.
+
+#### Usage
+
+    TosiStructure$component_ids()
+
+#### Returns
+
+An unnamed character vector of component IDs.
+
+------------------------------------------------------------------------
+
 ### `TosiStructure$component()`
 
 Look up a component by its exact ID, not a list name, label, role or
@@ -344,9 +363,9 @@ A character vector of physical names named by component ID.
 
 ### `TosiStructure$as_list()`
 
-Return the schema as a named list, with components as named lists. Count
-groups always contain both `actual` and `potential`; unknown counts are
-retained as `NULL` entries.
+Return the schema as a named list, with an unnamed list of named
+component records in component order. Count groups always contain both
+`actual` and `potential`; unknown counts are retained as `NULL` entries.
 
 #### Usage
 

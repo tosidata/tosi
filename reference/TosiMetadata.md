@@ -3,12 +3,16 @@
 [`tosi_metadata()`](https://tosidata.github.io/tosi/reference/tosi_metadata.md)
 returns a `TosiMetadata` containing the title, source, language,
 version, and optional description and source-reference cards. Fields are
-read-only; direct and nested replacement fails. `$description_text()`
+read-only; direct and nested replacement fails. Iterate over
+`$description` and `$source_references` in order or select a member by
+position; there is no lookup by outer list name. `$description_text()`
 derives complete source text, including headings, in section order.
-`$as_list()` recursively projects sections and compact reference cards
-to ordinary lists. `$format()` and `$print()` show a compact summary.
-Set `details = TRUE` to include the complete source description and
-compact reference cards, without retrieving the referenced documents.
+`$as_list()` projects each collection to an unnamed list of named member
+records in the same order.
+
+`$format()` and `$print()` show a compact summary. Set `details = TRUE`
+to include the complete source description and compact reference cards,
+without retrieving the referenced documents.
 
 ## Active bindings
 
@@ -42,7 +46,7 @@ compact reference cards, without retrieving the referenced documents.
 
 - `description`:
 
-  Ordinary ordered list of
+  Ordered, unnamed list of
   [TosiDescriptionSection](https://tosidata.github.io/tosi/reference/TosiDescriptionSection.md)
   objects; empty when absent. Existing instances are retained without
   cloning.
@@ -57,10 +61,10 @@ compact reference cards, without retrieving the referenced documents.
 
 - `source_references`:
 
-  A list of
+  Ordered, unnamed list of
   [TosiSourceReference](https://tosidata.github.io/tosi/reference/TosiSourceReference.md)
   cards, empty if none are available. The cards contain links, not
-  document bodies.
+  document bodies. Existing instances are retained without cloning.
 
 ## Methods
 
@@ -132,13 +136,14 @@ Construct a single-language object metadata result.
 
 - `description`:
 
-  `NULL`, plain scalar text, one
+  `NULL`, one non-missing character string, one
   [TosiDescriptionSection](https://tosidata.github.io/tosi/reference/TosiDescriptionSection.md),
-  or an ordinary ordered list of section instances. `NULL` becomes an
-  empty list; text becomes one unclassified section; a single section
+  or an ordered list of sections. `NULL` becomes an empty list; text
+  (including `""`) becomes one unclassified section; a single section
   becomes a one-element list. Collections omit `NULL` entries and retain
-  section instances and order. No headings or types are inferred from
-  prose.
+  section instances, order and repeats. Outer list names are ignored;
+  use the section's `title` for a source heading. No headings or types
+  are inferred from prose.
 
 - `subject_area`:
 
@@ -150,7 +155,10 @@ Construct a single-language object metadata result.
 
 - `source_references`:
 
-  Genuine compact `TosiSourceReference` card or list of cards.
+  One
+  [TosiSourceReference](https://tosidata.github.io/tosi/reference/TosiSourceReference.md)
+  card or a list of cards. Outer names are ignored; order and repeats
+  are kept.
 
 #### Returns
 
@@ -160,8 +168,8 @@ A new `TosiMetadata` object.
 
 ### `TosiMetadata$as_list()`
 
-Return the metadata as a named list, recursively projecting description
-sections and source-reference cards to named lists.
+Return the metadata as a named list. The description and
+source-reference collections are unnamed lists of named records.
 
 #### Usage
 

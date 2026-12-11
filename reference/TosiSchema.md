@@ -7,6 +7,11 @@ structure and source-binding fields are read-only; direct and nested
 replacement fails. Construct a schema directly or bind an existing
 structure with `$as_schema()`.
 
+Read `$components` to iterate over the ordered, unnamed list. For
+ID-based access, use the inherited `$component_ids()` and
+`$component(id)` methods described in
+[TosiStructure](https://tosidata.github.io/tosi/reference/TosiStructure.md).
+
 A `tosi_table` embeds this schema as the sole authority for its source
 binding, with no independent identity or version copy. Obtaining the
 table's `schema` attribute retains that binding. Metadata describes the
@@ -50,6 +55,7 @@ Inherited methods
 - [`TosiStructure$as_schema()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-as_schema)
 - [`TosiStructure$column_names()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-column_names)
 - [`TosiStructure$component()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-component)
+- [`TosiStructure$component_ids()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-component_ids)
 - [`TosiStructure$domain_table()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-domain_table)
 - [`TosiStructure$frequencies()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-frequencies)
 - [`TosiStructure$n_observations()`](https://tosidata.github.io/tosi/reference/TosiStructure.html#method-n_observations)
@@ -95,6 +101,7 @@ input it describes.
 - `components`:
 
   Non-empty ordered list of package-owned schema component objects.
+  Outer list names are ignored; instances are shared.
 
 - `object_type`:
 
@@ -112,7 +119,7 @@ input it describes.
 - `series_key`:
 
   Optional ordered character vector of eligible series-key component
-  IDs.
+  IDs. Vector names are ignored.
 
 - `observation_count`:
 

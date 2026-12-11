@@ -47,7 +47,8 @@ ordinary R6 reference semantics; metadata retains them without cloning.
 
 ### `TosiDescriptionSection$new()`
 
-Construct a source-backed description section.
+Construct a source-backed description section. Strings are retained as
+supplied, including empty strings and whitespace.
 
 #### Usage
 
@@ -57,15 +58,16 @@ Construct a source-backed description section.
 
 - `text`:
 
-  Plain section text.
+  One non-missing character string with the section text.
 
 - `title`:
 
-  Optional source heading.
+  One non-missing character string with the source heading, or `NULL`.
 
 - `type`:
 
-  Optional language-independent semantic type. No type is inferred.
+  One non-missing character string with the semantic type, or `NULL`. No
+  type is inferred.
 
 #### Returns
 
